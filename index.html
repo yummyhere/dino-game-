@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dino Game</title>
+<style>
+body {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  background: linear-gradient(to top, #1f4037, #99f2c8);
+  font-family: sans-serif;
+}
+
+canvas {
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+<body>
+
+<canvas id="game" width="600" height="200"></canvas>
+
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+
+// Dino
+let y = 150, vy = 0, jumping = false;
+
+// Obstacle
+let obsX = 600;
+
+// Score
+let score = 0;
+
+// Jump
+document.addEventListener("keydown", () => {
+  if (!jumping) {
+    vy = -12;
+    jumping = true;
+  }
+});
+
+function loop() {
+  ctx.clearRect(0,0,600,200);
+
+  // Sky
+  ctx.fillStyle = "#e0f7fa";
+  ctx.fillRect(0,0,600,200);
+
+  // Ground
+  ctx.fillStyle = "#6d4c41";
+  ctx.fillRect(0,180,600,5);
+
+  // Gravity
+  vy += 0.6;
+  y += vy;
+
+  if (y >= 150) {
+    y = 150;
+    jumping = false;
+  }
+
+  // Obstacle movement
+  obsX -= 6;
+  if (obsX < 0) {
+    obsX = 600;
+    score++;
+  }
+
+  // Collision
+  if (obsX < 80 && obsX > 40 && y > 120) {
+    ctx.fillStyle = "black";
+    ctx.font = "20px sans-serif";
+    ctx.fillText("Game Over Score: " + score, 180, 100);
+    return;
+  }
+
+  // Dino (cuter)
+  ctx.fillStyle = "#43a047";
+  ctx.fillRect(50, y, 30, 30);
+
+  // Eye 👁️
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(70, y+10, 5, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = "black";
+  ctx.beginPath();
+  ctx.arc(72, y+10, 2, 0, Math.PI*2);
+  ctx.fill();
+
+  // Obstacle (rounded cactus vibe)
+  ctx.fillStyle = "#2e7d32";
+  ctx.fillRect(obsX, 150, 20, 30);
+
+  // Score UI
+  ctx.fillStyle = "#333";
+  ctx.font = "16px monospace";
+  ctx.fillText("Score: " + score, 10, 20);
+
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>
